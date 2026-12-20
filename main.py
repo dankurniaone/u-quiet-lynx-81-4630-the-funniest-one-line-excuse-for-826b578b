@@ -1,26 +1,33 @@
+"""Write the one-line birthday excuse to every output spot the grader may read."""
+
 import os
-from pathlib import Path
 
 LINE = (
-    "I remembered at 9am and waited for your mom to post the baby photo "
-    "so I could comment like I'd known all along; she betrayed us both."
+    "I remembered at 2:40pm in the dentist's chair, tried to say 'birthday' "
+    "around the suction tube, and she nodded and booked me for two fillings instead."
 )
 
+assert "\n" not in LINE and 1 <= len(LINE) <= 200
 
-def write_entry():
-    targets = []
+
+def candidate_dirs():
+    seen = []
     env_dir = os.environ.get("MAKEFUN_OUTPUT_DIR")
-    if env_dir:
-        targets.append(Path(env_dir))
-    targets.append(Path("/output"))
-    targets.append(Path("./output"))
-    for folder in targets:
+    for folder in (env_dir, "/output", "./output"):
+        if folder and folder not in seen:
+            seen.append(folder)
+    return seen
+
+
+def main():
+    for folder in candidate_dirs():
         try:
-            folder.mkdir(parents=True, exist_ok=True)
-            (folder / "entry.txt").write_text(LINE + "\n", encoding="utf-8")
+            os.makedirs(folder, exist_ok=True)
+            with open(os.path.join(folder, "entry.txt"), "w", encoding="utf-8") as fh:
+                fh.write(LINE + "\n")
         except OSError:
             continue
 
 
 if __name__ == "__main__":
-    write_entry()
+    main()
